@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Detection YOLOv8</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: #040d1a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  color: white;
+}
+
+.card {
+  width: 500px;
+  padding: 30px;
+  background: rgba(4,18,38,0.9);
+  border: 1px solid #00d4ff;
+  border-radius: 6px;
+  box-shadow: 0 0 20px rgba(0,212,255,0.2);
+}
+
+h1 {
+  font-family: 'Orbitron';
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.upload-zone {
+  border: 2px dashed #00d4ff;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload-zone:hover {
+  background: rgba(0,212,255,0.1);
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  background: transparent;
+  border: 1px solid #00d4ff;
+  color: #00d4ff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00d4ff;
+  color: black;
+}
+
+.result {
+  margin-top: 20px;
+}
+
+img {
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #00ff88;
+}
+
+ul {
+  margin-top: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+  <h1>Vehicle Detection</h1>
+
+  <form method="POST" enctype="multipart/form-data">
+
+```
+<div class="upload-zone">
+  <input type="file" name="image" id="file-input" accept="image/*" required>
+
+  <p>Upload Vehicle Image</p>
+  <p id="file-name"></p>
+
+  <!-- Preview before submit -->
+  <img id="preview" style="display:none;">
+</div>
+
+<button type="submit">Detect</button>
+```
+
+  </form>
+
+  <!-- ✅ ALWAYS SHOW IMAGE AFTER UPLOAD -->
+
+{% if filename %}
+
+  <div class="result">
+
+```
+<h3>Uploaded Image</h3>
+<img src="{{ url_for('static', filename='uploads/' + filename) }}">
+
+<!-- ✅ SHOW RESULTS ONLY IF PRESENT -->
+{% if names %}
+  <h3>Detected Vehicles</h3>
+  <ul>
+    {% for name in names %}
+      <li>{{ name }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p style="color:gray;">No vehicles detected</p>
+{% endif %}
+```
+
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+const input = document.getElementById("file-input");
+const preview = document.getElementById("preview");
+const fileName = document.getElementById("file-name");
+
+input.addEventListener("change", function () {
+  const file = this.files[0];
+
+  if (file) {
+    fileName.textContent = file.name;
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+  }
+});
+</script>
+
+</body>
+</html>
