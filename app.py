@@ -5,10 +5,10 @@ import cv2
 
 app = Flask(__name__)
 
-# 🔹 Model 1: Vehicle Detection
+# 🔹 Load models (safe loading)
 vehicle_model = YOLO("yolov8n.pt")
 
-# 🔹 Model 2: Accident Classification
+# ⚠️ IMPORTANT: path correct hona chahiye
 accident_model = YOLO("runs/classify/damage_model-2/weights/best.pt")
 
 UPLOAD_FOLDER = "static/uploads"
@@ -28,7 +28,6 @@ def index():
 
         if file and file.filename != "":
             
-            # ensure folder exists
             os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
             filepath = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
@@ -37,7 +36,6 @@ def index():
 
             img = cv2.imread(filepath)
 
-            # safety check
             if img is None:
                 return "Error loading image"
 
@@ -65,8 +63,6 @@ def index():
                         pred = cls_result[0].probs.top1
                         label = accident_model.names[pred]
 
-                        print("Predicted:", label)
-
                         if label == "accident":
                             detected_names.append("accident_car")
                         else:
@@ -81,5 +77,8 @@ def index():
         filename=filename
     )
 
+# ✅ Render compatible run
 if __name__ == "__main__":
-    app.run(debug=True)
+    import os
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
